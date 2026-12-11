@@ -3,6 +3,8 @@
 식당 점심 식단을 짜는 개인용 월간 식단 자동 생성 도구. 상업용 아님, 사용자 1명(컴퓨터·휴대폰에 익숙하지 않은 분).
 기획서 원본: 사용자 PC `Downloads/점심_식단표_자동생성_웹사이트_개발기획서.md` (2026-12-11).
 
+주소: https://joosounglee.github.io/lunch-menu/ (GitHub Pages, 공개 저장소 `JooSoungLee/lunch-menu`, main에 push하면 배포). 데이터는 기기마다 따로 저장됨(휴대폰↔PC 자동 동기화 없음).
+
 ## 구조 (빌드 없음, DB 없음)
 - `index.html`을 브라우저로 열면 동작. 순수 HTML·CSS·JS, 외부 의존성은 Pretendard 웹폰트(CDN)뿐.
 - 저장: 브라우저 `localStorage` 키 `lunch-menu-planner` 하나에 JSON 전체. 백업 파일 내려받기/불러오기로 기기 이동.
