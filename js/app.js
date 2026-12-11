@@ -30,6 +30,7 @@
   const UNITS = ['g', 'ml', '개', '대', '마리', '모', '장', '뿌리', '봉', '통'];
   const ING_CATS = Calc.CAT_ORDER;
   const SLOTS = Data.SLOTS;
+  const MENU_NOTICE = '※ 식재료 수급 및 식당 운영 상황에 따라 메뉴가 변경될 수 있습니다.'; // 화면과 인쇄 모두
   const CAT = Data.CATEGORIES;
 
   /* ── 상태 ── */
@@ -144,11 +145,6 @@
       if (problems.length) chips.push(`<button type="button" class="chip chip-btn chip-warn" data-action="openIssues">${ICON.alert}고칠 곳 ${problems.length}개</button>`);
     }
 
-    const backupOld = plan && (!S.lastBackupAt || Dates.diffDays(S.lastBackupAt.slice(0, 10), Dates.today()) > 30);
-    const backupNote = backupOld
-      ? `<div class="notice soft"><span>${S.lastBackupAt ? '마지막 백업이 30일이 넘었어요.' : '아직 백업 파일을 만든 적이 없어요.'} 브라우저 기록을 지우면 식단이 사라질 수 있어요.</span><button type="button" class="btn sm" data-action="exportBackup">${ICON.download}백업 내려받기</button></div>`
-      : '';
-
     const head = `
       <div class="page-head">
         ${monthNav()}
@@ -158,7 +154,6 @@
         </div>
       </div>
       ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
-      ${backupNote}
       ${plan ? `<p class="cal-legend"><span>메뉴 이름을 누르면 바로 바꿀 수 있어요</span><span>${ICON.lock}고정</span><span>${ICON.book}레시피</span></p>` : ''}`;
 
     // 가끔 쓰는 것(다른 달 복사, 휴무일·백업, 메뉴 목록, 재료)은 맨 아래 조용한 링크 하나로
@@ -177,7 +172,7 @@
         ${calendarGrid(null, mm, {})}${pageFoot}
       </section>`;
     }
-    return `<section class="page">${head}${calendarGrid(plan, mm, issueByDate)}${pageFoot}</section>`;
+    return `<section class="page">${head}${calendarGrid(plan, mm, issueByDate)}<p class="menu-notice">${MENU_NOTICE}</p>${pageFoot}</section>`;
   }
 
   function gridCols() {
@@ -769,7 +764,7 @@
     root.innerHTML = `<div class="print-sheet print-calendar" data-weeks="${weeks}">
       <h1>${title}</h1>
       ${calendarGrid(plan, menuMap(), {}, true)}
-      <p class="print-note">※ 식재료 수급 및 식당 운영 상황에 따라 메뉴가 변경될 수 있습니다.</p>
+      <p class="print-note">${MENU_NOTICE}</p>
     </div>`;
   }
 

@@ -1,6 +1,6 @@
 {
-  "name": "점심 식단표",
-  "short_name": "식단표",
+  "name": "용순 맞춤 식단표",
+  "short_name": "용순 식단표",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
