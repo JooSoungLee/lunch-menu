@@ -17,10 +17,24 @@
   const SLOT_LABEL = { rice: '밥', soup: '국', main: '메인', side1: '반찬', side2: '반찬', kimchi: '김치' };
   const CAT_LABEL = Data.CATEGORIES;
   const BOK_LABEL = { chobok: '초복', jungbok: '중복', malbok: '말복' };
-  const RELAX_ORDER = ['effort', 'similarAdj', 'dayTag', 'similarDay'];
+  const RELAX_ORDER = ['effort', 'similarAdj', 'meatAdj', 'dayTag', 'similarDay'];
+  // 재료로 고기·생선 종류 알아내기 (닭볶음탕 다음 날 삼계탕 같은 연속을 막으려고)
+  const MEAT_OF = {
+    porkSliced: '돼지고기', porkChunk: '돼지고기', porkBelly: '돼지고기', porkCutlet: '돼지고기',
+    beefSoup: '소고기', beefBulgogi: '소고기',
+    chickenCut: '닭고기', chickenThigh: '닭고기', chickenWhole: '닭고기',
+    mackerel: '고등어', spanish: '삼치', pollack: '동태', pollackFillet: '동태',
+    squid: '오징어', jjukkumi: '주꾸미', monkfish: '아귀',
+  };
+  function meatsOf(menu) {
+    const out = new Set();
+    (menu.ing || []).forEach((it) => { if (MEAT_OF[it.id]) out.add(MEAT_OF[it.id]); });
+    return [...out];
+  }
   const RELAX_TEXT = {
     effort: '손 많이 가는 메뉴가 같은 날 겹쳤어요',
     similarAdj: '비슷한 메뉴가 이어지는 날에 놓였어요',
+    meatAdj: '같은 고기가 이어지는 날에 놓였어요',
     dayTag: '같은 날 주재료가 겹쳤어요',
     similarDay: '같은 날 비슷한 메뉴가 놓였어요',
     weekDup: '같은 주에 같은 메뉴가 들어갔어요',
@@ -145,6 +159,15 @@
     if (c.similar) {
       const hit = pre.adj.find((a) => a.items.some((x) => x.menu.similar === c.similar && x.menu.id !== c.id));
       if (hit) { hard.push('similarAdj'); notes.push(`${Dates.shortLabel(hit.day)}에 비슷한 메뉴`); }
+    }
+    const meats = meatsOf(c);
+    if (meats.length) {
+      const sameDay = meats.filter((t) => !dayTag.includes(t) && dayItems.some((x) => meatsOf(x.menu).includes(t)));
+      if (sameDay.length) { hard.push('dayTag'); notes.push(`같은 날 ${sameDay.join('·')} 겹침`); }
+      for (const a of pre.adj) {
+        const t = meats.find((k) => a.items.some((x) => meatsOf(x.menu).includes(k)));
+        if (t) { hard.push('meatAdj'); notes.push(`${Dates.shortLabel(a.day)}에도 ${t}`); break; }
+      }
     }
     if ((c.effort || 1) >= 3 && dayItems.some((x) => (x.menu.effort || 1) >= 3)) { hard.push('effort'); notes.push('손 많이 가는 메뉴와 같은 날'); }
 
@@ -464,6 +487,9 @@
         items.forEach((x) => {
           if (x.menu.similar && ctx.dayItems(nb).some((z) => z.menu.similar === x.menu.similar && z.menu.id !== x.menu.id)) push('warn', 'similarAdj', `${Dates.shortLabel(d)}과 ${Dates.shortLabel(nb)}에 비슷한 메뉴(${x.menu.similar})가 이어져요.`, d);
         });
+        const nbMeats = new Set(ctx.dayItems(nb).flatMap((z) => meatsOf(z.menu)));
+        const same = [...new Set(items.flatMap((x) => meatsOf(x.menu)))].filter((t) => nbMeats.has(t));
+        if (same.length) push('warn', 'meatAdj', `${Dates.shortLabel(d)}과 ${Dates.shortLabel(nb)}에 ${Calc.josa(same.join('·'), '이/가')} 이어져요.`, d);
       }
       if (items.filter((x) => (x.menu.effort || 1) >= 3).length > 1) push('warn', 'effort', `${Dates.shortLabel(d)} 손 많이 가는 메뉴가 한날에 몰렸어요.`, d);
       if (items.filter((x) => x.menu.spicy).length >= 3) push('warn', 'spicy', `${Dates.shortLabel(d)} 매운 메뉴가 3개 이상이에요.`, d);

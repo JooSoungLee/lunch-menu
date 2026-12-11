@@ -85,6 +85,10 @@ MONTHS.forEach(([y, m]) => {
     const warns = Gen.validatePlan(s, y, m).filter((i) => i.code === 'monthFreq');
     assert.strictEqual(warns.length, 0, JSON.stringify(warns));
   });
+  test(`${mk}: 같은 고기·생선이 이어지는 날 없음 (닭볶음탕 → 다음 날 삼계탕 X)`, () => {
+    const warns = Gen.validatePlan(s, y, m).filter((i) => i.code === 'meatAdj');
+    assert.strictEqual(warns.length, 0, JSON.stringify(warns));
+  });
 });
 
 test('7월에 초복·중복이 있으면 삼계탕이 영업일에 들어감 (2027년 7월)', () => {
